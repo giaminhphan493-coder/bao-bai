@@ -1,0 +1,31 @@
+BÁO BÀI LỚP 8/5 - LỐI TẮT TRÊN MÀN HÌNH + THÔNG BÁO TỨC THÌ
+
+BƯỚC 1: LẤY THÔNG SỐ FIREBASE (chỉ làm một lần)
+1. Vào console.firebase.google.com, mở dự án đã tạo cho app Android.
+2. Bấm biểu tượng bánh răng > Cài đặt dự án > Chung > mục Ứng dụng của bạn.
+3. Bấm biểu tượng </> (Web), đặt tên "baibai-web", bấm Đăng ký ứng dụng. Không cần bật Hosting.
+4. Copy các giá trị trong firebaseConfig: apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId.
+5. Vào tab Cloud Messaging > mục Cấu hình web > Web Push certificates > bấm Tạo cặp khóa. Copy chuỗi Khóa công khai (VAPID key).
+6. Mở config.js bằng Notepad, thay các chữ THAY_... bằng giá trị vừa copy. Giữ nguyên appsUrl.
+
+BƯỚC 2: ĐƯA LÊN GITHUB PAGES
+1. Vào github.com, bấm dấu + > New repository. Tên: bao-bai. Chọn Public, bấm Create repository.
+2. Bấm uploading an existing file, kéo cả 8 file (không kéo file zip) vào, rồi bấm Commit changes.
+3. Vào Settings > Pages. Ở Branch chọn main và / (root), bấm Save. Chờ 1-2 phút.
+4. Địa chỉ app: https://3-coder.github.io/bao-bai/
+
+BƯỚC 3: THÊM LỐI TẮT VÀ BẬT THÔNG BÁO
+- Android (Chrome): mở địa chỉ app, bấm dấu ⋮ > Thêm vào màn hình chính (hoặc Cài đặt ứng dụng). Mở biểu tượng vừa thêm, bấm Bật khi app hỏi về thông báo.
+- iPhone (Safari, iOS 16.4 trở lên): mở địa chỉ app, bấm nút Chia sẻ > Thêm vào Màn hình chính. Mở biểu tượng từ màn hình chính, rồi bấm Bật trên thanh xanh ở đầu màn hình.
+
+BƯỚC 4: APPS SCRIPT
+- Dán Code.gs mới, rồi Triển khai > Quản lý các lần triển khai > bút chì > Phiên bản mới > Triển khai.
+- Quyền truy cập phải là: Bất kỳ ai, kể cả người ẩn danh. Nếu không, thiết bị sẽ không được đăng ký nhận thông báo.
+- Thuộc tính FCM_SA trong Cài đặt dự án Apps Script vẫn giữ nguyên.
+- Chạy hàm testFcm để thử. Thông báo sẽ hiện trên các máy đã bật thông báo.
+
+LƯU Ý
+- Sau khi sửa file trên GitHub, đợi 1-2 phút rồi đóng hẳn app và mở lại.
+- iPhone chỉ nhận thông báo khi app đã thêm vào Màn hình chính.
+- Trên iPhone, có thể phải đăng nhập lại khi mở app lần sau, vì Safari hạn chế lưu dữ liệu đăng nhập.
+- Mỗi thiết bị đăng ký một lần. Thiết bị nào gỡ app hoặc tắt thông báo sẽ tự bị bỏ khỏi danh sách khi gửi lỗi.
