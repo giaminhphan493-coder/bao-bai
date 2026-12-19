@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra cài đặt</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#f8fafc;color:#0f172a}
+h2{font-size:20px;margin:8px 0 12px}
+p{margin:6px 0;word-break:break-word}
+.ok{color:#15803d}.bad{color:#b91c1c}.note{color:#475569;font-size:14px}
+button{margin-top:12px;padding:12px 18px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;font-size:16px}
+</style>
+</head>
+<body>
+<h2>Kiểm tra cài đặt ứng dụng</h2>
+<div id="out"></div>
+<button id="inst" hidden>Cài đặt ứng dụng</button>
+<p class="note">Chờ khoảng 6 giây để trang kiểm tra xong, rồi chụp màn hình gửi người hỗ trợ.</p>
+<script src="config.js"></script>
+<script>
+const out=document.getElementById('out'),inst=document.getElementById('inst');
+const line=(ok,t)=>{const p=document.createElement('p');p.className=ok?'ok':'bad';p.textContent=(ok?'✔ ':'✘ ')+t;out.appendChild(p)};
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;inst.hidden=false});
+inst.onclick=()=>{if(deferred){deferred.prompt();deferred=null}};
+(async()=>{
+  line(true,'Địa chỉ: '+location.href);
+  line(typeof window.BB_CONFIG==='object','config.js đọc được'+(window.BB_CONFIG?'':' (sai cú pháp hoặc thiếu file)'));
+  try{const m=await (await fetch('manifest.json')).json();line(!!(m.name&&m.icons&&m.icons.length>=2),'manifest.json ổn: '+m.name)}
+  catch(e){line(false,'manifest.json lỗi: '+e.message)}
+  for(const f of ['icon-192.png','icon-512.png']){const r=await fetch(f);line(r.ok,f+(r.ok?' có':' THIẾU'))}
+  if('serviceWorker' in navigator){
+    try{
+      await navigator.serviceWorker.register('firebase-messaging-sw.js');
+      await Promise.race([navigator.serviceWorker.ready,new Promise((_,rej)=>setTimeout(()=>rej(new Error('không kích hoạt được, thường do config.js lỗi')),6000))]);
+      line(true,'Service worker đã chạy');
+    }catch(e){line(false,'Service worker lỗi: '+e.message)}
+  }else line(false,'Trình duyệt không hỗ trợ service worker');
+  line(location.protocol==='https:','Trang chạy trên HTTPS');
+  setTimeout(()=>line(!!deferred,deferred?'Chrome cho phép cài đặt, bấm nút bên dưới':'Chrome chưa cho cài đặt (xem các dòng đỏ ở trên)'),4000);
+})();
+</script>
+</body>
+</html>
