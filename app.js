@@ -31,11 +31,16 @@ async function registerToken() {
 }
 
 async function setupPush() {
+  // Đăng ký service worker trước để Chrome nhận diện được việc cài đặt ứng dụng
+  if ('serviceWorker' in navigator) {
+    try {
+      reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
+      await navigator.serviceWorker.ready;
+    } catch (e) { console.warn('Không đăng ký được service worker:', e); }
+  }
   const configured = !CFG.vapidKey.startsWith('THAY') && !CFG.firebase.apiKey.startsWith('THAY');
-  if (!configured || !('serviceWorker' in navigator) || !('Notification' in window)) return;
+  if (!configured || !reg || !('Notification' in window)) return;
   if (!(await isSupported())) return;
-  reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
-  await navigator.serviceWorker.ready;
   messaging = getMessaging(initializeApp(CFG.firebase));
   // Đang mở app: thông báo hiện ngay trong màn hình
   onMessage(messaging, payload => {
