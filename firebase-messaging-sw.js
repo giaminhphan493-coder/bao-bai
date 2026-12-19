@@ -10,7 +10,7 @@ if (!CFG.firebase.apiKey.startsWith('THAY')) {
   messaging.onBackgroundMessage(payload => {
     const d = payload.data || {};
     const ann = d.ann || '';
-    return self.registration.showNotification(d.title || 'Báo bài lớp 8/5', {
+    return self.registration.showNotification(d.title || 'Lớp học số lớp 8/5', {
       body: 'Bạn có thông báo: ' + ann,
       icon: 'icon-192.png',
       badge: 'icon-192.png',
