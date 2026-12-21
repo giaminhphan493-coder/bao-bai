@@ -3,10 +3,6 @@ import { getMessaging, getToken, onMessage, isSupported } from 'https://www.gsta
 
 const CFG = window.BB_CONFIG;
 const CFG_OK = !CFG.vapidKey.startsWith('THAY') && !CFG.firebase.apiKey.startsWith('THAY');
-function isApp(){return matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
-function applyIcon(i){i=[1,2,3,4].indexOf(Number(i))>=0?Number(i):1;const m=document.querySelector('link[rel="manifest"]');if(m)m.href='manifest-'+i+'.json';document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>{l.href='icons/'+i+'-192.png'})}
-window.bbIconCb=r=>applyIcon(r&&r.i);
-const icS=document.createElement('script');icS.src=CFG.appsUrl+'?icon=get&dev='+encodeURIComponent(window.BB_DEV||'')+'&cb=bbIconCb';document.head.appendChild(icS);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let reg = null;
@@ -59,7 +55,7 @@ async function setupPush() {
   if (Notification.permission === 'granted') {
     await registerToken();
   } else if (Notification.permission === 'default') {
-    if (isApp()) $('ask').hidden = false;
+    $('ask').hidden = false;
   } else if (Notification.permission === 'denied') {
     $('dny').hidden = false;
   }
@@ -69,10 +65,8 @@ async function setupPush() {
 $('askOk').onclick = async () => {
   $('ask').hidden = true;
   const p = await Notification.requestPermission();
-  if (p === 'granted') { if (!messaging) await setupPush(); if (messaging) await registerToken(); toast('Đã bật thông báo'); }
-  bellState();
+  if (p === 'granted' && messaging) await registerToken();
 };
-window.addEventListener('appinstalled',()=>{if(Notification.permission==='default')$('ask').hidden=false});
 $('askNo').onclick = () => { $('ask').hidden = true; };
 $('dnyOk').onclick = () => { $('dny').hidden = true; };
 
