@@ -2,6 +2,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getMessaging, getToken, onMessage, isSupported } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js';
 
 const CFG = window.BB_CONFIG;
+const CFG_OK = !CFG.vapidKey.startsWith('THAY') && !CFG.firebase.apiKey.startsWith('THAY');
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 let reg = null;
@@ -54,14 +55,36 @@ async function setupPush() {
   if (Notification.permission === 'granted') {
     await registerToken();
   } else if (Notification.permission === 'default') {
-    $('bar').hidden = false;
+    $('ask').hidden = false;
+  } else if (Notification.permission === 'denied') {
+    $('dny').hidden = false;
   }
+  bellState();
 }
 
-$('barOk').onclick = async () => {
-  $('bar').hidden = true;
+$('askOk').onclick = async () => {
+  $('ask').hidden = true;
   const p = await Notification.requestPermission();
   if (p === 'granted' && messaging) await registerToken();
 };
+$('askNo').onclick = () => { $('ask').hidden = true; };
+$('dnyOk').onclick = () => { $('dny').hidden = true; };
 
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},2800)}
+function bellState(){const b=$('bell');if(!b)return;const p=('Notification' in window)?Notification.permission:'denied';let c='off',tip='Bật thông báo';if(!CFG_OK){c='bad';tip='Chưa cấu hình thông báo'}else if(p==='granted'){c='on';tip='Đã bật thông báo'}else if(p==='denied'){c='bad';tip='Thông báo đang bị chặn'}b.className=c;b.title=tip}
+$('bell').onclick=async()=>{
+  if(!CFG_OK){toast('Chưa điền cấu hình Firebase trong config.js');return}
+  if(!('Notification' in window)){toast('Trình duyệt này không hỗ trợ thông báo');return}
+  if(Notification.permission==='denied'){$('dny').hidden=false;return}
+  if(Notification.permission==='default'){const p=await Notification.requestPermission();if(p!=='granted'){bellState();toast('Bạn chưa cho phép thông báo');return}}
+  try{
+    if(!messaging)await setupPush();
+    if(!messaging)throw new Error('chưa khởi tạo được FCM');
+    await registerToken();
+    toast('Đã đăng ký nhận thông báo cho máy này');
+  }catch(e){toast('Chưa đăng ký được: '+e.message)}
+  bellState();
+};
 setupPush().catch(err => console.warn('Chưa bật được thông báo:', err));
+bellState();
+document.addEventListener('visibilitychange',bellState);
