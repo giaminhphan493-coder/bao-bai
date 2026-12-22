@@ -6,9 +6,27 @@
 <meta name="theme-color" content="#1d4ed8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Báo bài 8/5">
-<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="config.js"></script>
+<script>(function(){
+var L=[1,2,3,4],CFG=window.BB_CONFIG||{},dev='',cur=1,done=false;
+try{dev=localStorage.getItem('bb_dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,12);localStorage.setItem('bb_dev',dev)}}catch(e){}
+try{cur=+localStorage.getItem('bb_icon')||1}catch(e){}
+if(L.indexOf(cur)<0)cur=1;
+var std=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.BB_DEV=dev;window.BB_STD=std;
+function apply(i){i=+i;if(L.indexOf(i)<0)i=1;done=true;window.BB_ICON=i;try{localStorage.setItem('bb_icon',String(i))}catch(e){}
+var m=document.querySelector('link[rel=manifest]');if(!m){m=document.createElement('link');m.rel='manifest';document.head.appendChild(m)}
+m.href='manifest-'+i+'.json';
+document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(function(l){l.href='icons/'+i+'-192.png'})}
+if(!std||!CFG.appsUrl||!dev){apply(cur);return}
+/* App đã cài: đợi máy chủ trả biểu tượng đã chọn rồi mới tạo manifest, để lần mở này đã gửi đúng biểu tượng cho Chrome */
+window.bbIcon=function(r){apply(r&&r.i?r.i:cur)};
+var s=document.createElement('script');s.src=CFG.appsUrl+'?icon=get&dev='+encodeURIComponent(dev)+'&cb=bbIcon';
+s.onerror=function(){if(!done)apply(cur)};document.head.appendChild(s);
+setTimeout(function(){if(!done)apply(cur)},8000);
+})();</script>
 <title>Báo bài lớp 8/5</title>
 <style>
 html,body{margin:0;height:100%;background:#eef4ff;overflow:hidden;font-family:Roboto,system-ui,sans-serif}
@@ -23,14 +41,14 @@ html,body{margin:0;height:100%;background:#eef4ff;overflow:hidden;font-family:Ro
 #ann h3{margin:0 0 10px;font-size:17px}
 #ann p{margin:0 0 14px;white-space:pre-wrap;font-size:15px;line-height:1.5}
 #ann button{border:0;border-radius:12px;padding:10px 16px;background:#1d4ed8;color:#fff;font-size:15px;font-weight:600;width:100%}
-.mdl{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(15,31,61,.45);padding:20px}.mdl[hidden]{display:none}.mc{max-width:360px;width:100%;background:#fff;color:#0f172a;border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}.mc h3{margin:0 0 8px;font-size:18px}.mc p{margin:0 0 16px;font-size:15px;line-height:1.5}.mc button{display:block;width:100%;border:0;border-radius:12px;padding:12px;margin-top:8px;background:#1d4ed8;color:#fff;font-size:16px;font-weight:600}.mc button.g{background:#e2e8f0;color:#1e293b}#bell{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:26;width:44px;height:44px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(15,23,42,.25);font-size:20px;line-height:44px;text-align:center;cursor:pointer}#bell .dot{position:absolute;right:4px;top:4px;width:11px;height:11px;border-radius:50%;border:2px solid #fff;background:#f59e0b}#bell.on .dot{background:#16a34a}#bell.bad .dot{background:#dc2626}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font:500 14px/1.4 system-ui,sans-serif;max-width:86vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.3)}#toast[hidden]{display:none}</style>
+.mdl{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(15,31,61,.45);padding:20px}.mdl[hidden]{display:none}.mc{max-width:360px;width:100%;background:#fff;color:#0f172a;border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}.mc h3{margin:0 0 8px;font-size:18px}.mc p{margin:0 0 16px;font-size:15px;line-height:1.5}.mc button{display:block;width:100%;border:0;border-radius:12px;padding:12px;margin-top:8px;background:#1d4ed8;color:#fff;font-size:16px;font-weight:600}.mc button.g{background:#e2e8f0;color:#1e293b}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#0f172a;color:#fff;padding:10px 16px;border-radius:12px;font:500 14px/1.4 system-ui,sans-serif;max-width:86vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.3)}#toast[hidden]{display:none}</style>
 </head>
 <body>
-<iframe id="app" title="Báo bài lớp 8/5"></iframe><button id="bell" title="Thông báo" aria-label="Thông báo">🔔<i class="dot"></i></button><div id="toast" hidden></div>
+<iframe id="app" title="Báo bài lớp 8/5"></iframe><div id="toast" hidden></div>
 <div id="bar" hidden><span>Bật thông báo để nhận báo bài và thông báo ngay.</span><button id="barOk">Bật</button><button id="barX" aria-label="Đóng">×</button></div>
 <div id="ann" hidden><div class="card"><h3 id="annT"></h3><p id="annB"></p><button id="annC">Đóng</button></div></div>
-<div id="ask" class="mdl" hidden><div class="mc"><h3>Bật thông báo?</h3><p>Bật thông báo để biết nội dung mới từ giáo viên.</p><button id="askOk">Bật</button><button id="askNo" class="g">Để sau</button></div></div><div id="dny" class="mdl" hidden><div class="mc"><h3>Thông báo đang bị chặn</h3><p>Vào Chrome &gt; Cài đặt &gt; Cài đặt trang web &gt; Thông báo, chọn giaminhphan493-coder.github.io và bật Cho phép.</p><button id="dnyOk">Đóng</button></div></div><script src="config.js"></script><script src="music.js"></script>
-<script>document.getElementById('app').src=window.BB_CONFIG.appsUrl+'?app=1';</script>
+<div id="ask" class="mdl" hidden><div class="mc"><h3>Bật thông báo?</h3><p>Bật thông báo để biết nội dung mới từ giáo viên.</p><button id="askOk">Có</button><button id="askNo" class="g">Không</button></div></div><div id="dny" class="mdl" hidden><div class="mc"><h3>Thông báo đang bị chặn</h3><p>Vào Chrome &gt; Cài đặt &gt; Cài đặt trang web &gt; Thông báo, chọn giaminhphan493-coder.github.io và bật Cho phép.</p><button id="dnyOk">Đóng</button></div></div><script src="music.js"></script>
+<script>document.getElementById('app').src=window.BB_CONFIG.appsUrl+'?app=1&dev='+encodeURIComponent(window.BB_DEV)+(window.BB_STD?'&inst=1':'');</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>
