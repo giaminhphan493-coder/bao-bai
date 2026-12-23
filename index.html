@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="config.js"></script>
 <script>(function(){
-var L=[1,2,3,4],CFG=window.BB_CONFIG||{},dev='',cur=0,done=false;
+var L=[1,2,3,4],CFG=window.BB_CONFIG||{},dev='',cur=0,done=false,lastSync=Date.now(),seq=0;
 try{dev=localStorage.getItem('bb_dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,12);localStorage.setItem('bb_dev',dev)}}catch(e){}
-/* địa chỉ ...?icon=N (liên kết 'Cài lại để đổi ngay' trong Tài khoản): nhớ biểu tượng N trước khi cài */
+/* địa chỉ ...?icon=N (liên kết 'Cài lại để đổi ngay'): nhớ biểu tượng N trước khi cài */
 try{var qi=+new URLSearchParams(location.search).get('icon');if(L.indexOf(qi)>=0){localStorage.setItem('bb_icon',String(qi));history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
 try{cur=+localStorage.getItem('bb_icon')||0}catch(e){}
 if(L.indexOf(cur)<0)cur=0;
@@ -22,14 +22,32 @@ function apply(i){i=+i;if(L.indexOf(i)<0)i=1;done=true;window.BB_ICON=i;try{loca
 var m=document.querySelector('link[rel=manifest]');if(!m){m=document.createElement('link');m.rel='manifest';document.head.appendChild(m)}
 m.href='manifest-'+i+'.json';
 document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(function(l){l.href='icons/'+i+'-192.png'})}
-/* Trình duyệt: dùng biểu tượng đã nhớ (mặc định 1). */
-if(!std){apply(cur||1);return}
-/* App đã cài: chỉ đổi manifest khi biết biểu tượng đã chọn; chưa chọn thì giữ nguyên biểu tượng đã cài. */
-if(!CFG.appsUrl||!dev){if(cur)apply(cur);return}
-window.bbIcon=function(r){if(r&&r.i>0)apply(r.i);else if(cur)apply(cur)};
-var s=document.createElement('script');s.src=CFG.appsUrl+'?icon=get&dev='+encodeURIComponent(dev)+'&cb=bbIcon';
-s.onerror=function(){if(!done&&cur)apply(cur)};document.head.appendChild(s);
-setTimeout(function(){if(!done&&cur)apply(cur)},8000);
+/* hỏi máy chủ biểu tượng đã chọn cho máy này; on(null) khi lỗi hoặc quá lâu */
+function ask(on){if(!CFG.appsUrl||!dev){on(null);return}
+ var n='bbIc'+(++seq),s=document.createElement('script'),t=null;
+ function fin(r){if(fin.d)return;fin.d=true;clearTimeout(t);delete window[n];if(s.parentNode)s.parentNode.removeChild(s);on(r)}
+ window[n]=function(r){fin(r)};
+ s.onerror=function(){fin(null)};
+ s.src=CFG.appsUrl+'?icon=get&dev='+encodeURIComponent(dev)+'&cb='+n;
+ t=setTimeout(function(){fin(null)},10000);
+ document.head.appendChild(s)}
+if(!std){
+ /* Trình duyệt: dùng biểu tượng đã nhớ ngay (mặc định 1), rồi nhận đáp án máy chủ nếu có lựa chọn mới */
+ apply(cur||1);
+ ask(function(r){if(r&&r.i>0&&r.i!==window.BB_ICON)apply(r.i)});
+}else{
+ /* App đã cài: đợi máy chủ trả biểu tượng đã chọn rồi mới tạo manifest để Chrome nhận đúng */
+ if(!CFG.appsUrl||!dev){if(cur)apply(cur)}
+ else{
+  ask(function(r){lastSync=Date.now();if(r&&r.i>0)apply(r.i);else if(cur)apply(cur)});
+  setTimeout(function(){if(!done&&cur)apply(cur)},8000);
+  /* quay lại app sau khi đổi trong Tài khoản: gửi biểu tượng mới cho Chrome ngay, không cần đóng hẳn app */
+  document.addEventListener('visibilitychange',function(){
+   if(document.visibilityState!=='visible'||Date.now()-lastSync<20000)return;
+   lastSync=Date.now();
+   ask(function(r){if(r&&r.i>0&&r.i!==window.BB_ICON)apply(r.i)})});
+ }
+}
 })();</script>
 <title>Báo bài lớp 8/5</title>
 <style>
