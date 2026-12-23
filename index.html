@@ -10,22 +10,26 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="config.js"></script>
 <script>(function(){
-var L=[1,2,3,4],CFG=window.BB_CONFIG||{},dev='',cur=1,done=false;
+var L=[1,2,3,4],CFG=window.BB_CONFIG||{},dev='',cur=0,done=false;
 try{dev=localStorage.getItem('bb_dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,12);localStorage.setItem('bb_dev',dev)}}catch(e){}
-try{cur=+localStorage.getItem('bb_icon')||1}catch(e){}
-if(L.indexOf(cur)<0)cur=1;
+/* địa chỉ ...?icon=N (liên kết 'Cài lại để đổi ngay' trong Tài khoản): nhớ biểu tượng N trước khi cài */
+try{var qi=+new URLSearchParams(location.search).get('icon');if(L.indexOf(qi)>=0){localStorage.setItem('bb_icon',String(qi));history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
+try{cur=+localStorage.getItem('bb_icon')||0}catch(e){}
+if(L.indexOf(cur)<0)cur=0;
 var std=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 window.BB_DEV=dev;window.BB_STD=std;
 function apply(i){i=+i;if(L.indexOf(i)<0)i=1;done=true;window.BB_ICON=i;try{localStorage.setItem('bb_icon',String(i))}catch(e){}
 var m=document.querySelector('link[rel=manifest]');if(!m){m=document.createElement('link');m.rel='manifest';document.head.appendChild(m)}
 m.href='manifest-'+i+'.json';
 document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]').forEach(function(l){l.href='icons/'+i+'-192.png'})}
-if(!std||!CFG.appsUrl||!dev){apply(cur);return}
-/* App đã cài: đợi máy chủ trả biểu tượng đã chọn rồi mới tạo manifest, để lần mở này đã gửi đúng biểu tượng cho Chrome */
-window.bbIcon=function(r){apply(r&&r.i?r.i:cur)};
+/* Trình duyệt: dùng biểu tượng đã nhớ (mặc định 1). */
+if(!std){apply(cur||1);return}
+/* App đã cài: chỉ đổi manifest khi biết biểu tượng đã chọn; chưa chọn thì giữ nguyên biểu tượng đã cài. */
+if(!CFG.appsUrl||!dev){if(cur)apply(cur);return}
+window.bbIcon=function(r){if(r&&r.i>0)apply(r.i);else if(cur)apply(cur)};
 var s=document.createElement('script');s.src=CFG.appsUrl+'?icon=get&dev='+encodeURIComponent(dev)+'&cb=bbIcon';
-s.onerror=function(){if(!done)apply(cur)};document.head.appendChild(s);
-setTimeout(function(){if(!done)apply(cur)},8000);
+s.onerror=function(){if(!done&&cur)apply(cur)};document.head.appendChild(s);
+setTimeout(function(){if(!done&&cur)apply(cur)},8000);
 })();</script>
 <title>Báo bài lớp 8/5</title>
 <style>
